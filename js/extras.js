@@ -580,6 +580,10 @@ window.SOURCES = {
    ""
   ],
   [
+   "The “Formula 1 Driver” example script comes from a <i>Thank God You’re Here</i> resource. The scan does not name its author or publisher.",
+   ""
+  ],
+  [
    "Working Dog Productions. <i>Merrick Watts is a dodgy tradie! Thank God You’re Here</i> [Video]. YouTube.",
    "https://www.youtube.com/watch?v=quIKiy9bJpg"
   ],

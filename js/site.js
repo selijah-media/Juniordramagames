@@ -64,7 +64,7 @@ function openMenu(){
 /* YouTube: the player only loads after a click.
    YouTube shows "error 153" when it can't tell which website a video is on. That always happens when a page is
    opened from a folder on a computer, so then the video is played through player.html on the live site instead. */
-var LIVE="https://selijah-media.github.io/JuniorDrama/";
+var LIVE="https://selijah-media.github.io/Juniordramagames/";
 function player(host,id,title,extra){
  var f=document.createElement("iframe"),local=location.protocol==="file:",ok=false;
  f.title=title;f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.referrerPolicy="strict-origin-when-cross-origin";
@@ -92,11 +92,23 @@ document.addEventListener("click",function(ev){
 /* list on the left, item on the right; the web address remembers the item */
 function library(host,items,render,badge,prefix,label){
  var last="";
- host.innerHTML='<div class="lib"><nav class="list" aria-label="'+e(label)+'">'+items.map(function(g,n){var h=g.group&&g.group!==last&&g.grouped?'<p class="lg">'+e(last=g.group)+'</p>':'';return h+'<a class="li" href="#'+e(prefix+g.id)+'"><span class="k">'+(n+1)+'</span><span>'+e(g.n)+'</span>'+(badge(g)?'<span class="v" title="Has a video">'+ic("play",18)+'</span>':'')+'</a>'}).join("")+'</nav><section class="game" aria-live="polite"></section></div>';
+ function row(g,n){return'<a class="li" href="#'+e(prefix+g.id)+'"><span class="k">'+(n+1)+'</span><span>'+e(g.n)+'</span>'+(badge(g)?'<span class="v" title="Has a video">'+ic("play",18)+'</span>':'')+'</a>'}
+ var fold=items[0]&&items[0].grouped,h="",KEY="jd-list-hidden",hid=false;
+ items.forEach(function(g,n){
+  if(fold&&g.group!==last){h+=(last?'</div>':'')+'<button class="lg" aria-expanded="true"><span>'+e(g.group)+'</span></button><div class="lgi">';last=g.group}
+  h+=row(g,n)});if(fold)h+='</div>';
+ host.innerHTML='<div class="lib">'+(fold?'<button class="lt" aria-controls="lst"></button>':'')+'<nav class="list" id="lst" aria-label="'+e(label)+'">'+h+'</nav><section class="game" aria-live="polite"></section></div>';
+ function open(b,on){b.setAttribute("aria-expanded",on);b.nextSibling.hidden=!on}
+ if(fold){
+  try{hid=localStorage.getItem(KEY)==="1"}catch(x){}
+  var lt=$(".lt",host),side=function(){$(".lib",host).classList.toggle("shut",hid);lt.innerHTML=hid?'<b>›</b><span>Show task list</span>':'<b>‹</b><span>Hide task list</span>';lt.setAttribute("aria-expanded",!hid)};
+  lt.onclick=function(){hid=!hid;try{localStorage.setItem(KEY,hid?"1":"0")}catch(x){}side()};side();
+  all(".lg",host).forEach(function(b){b.onclick=function(){open(b,b.getAttribute("aria-expanded")!=="true")}});
+ }
  var box=$(".game",host),first=true;
  return function(h){
   var n=0;items.forEach(function(g,k){if(g.id===h)n=k});
-  all(".li",host).forEach(function(a,k){a.classList.toggle("on",k===n);if(k===n){a.setAttribute("aria-current","true");var l=$(".list",host);if(a.offsetTop<l.scrollTop||a.offsetTop+40>l.scrollTop+l.clientHeight)l.scrollTop=a.offsetTop-60}else a.removeAttribute("aria-current")});
+  all(".li",host).forEach(function(a,k){a.classList.toggle("on",k===n);if(k===n){a.setAttribute("aria-current","true");if(fold&&a.parentNode.hidden)open(a.parentNode.previousSibling,true);var l=$(".list",host);if(a.offsetTop<l.scrollTop||a.offsetTop+40>l.scrollTop+l.clientHeight)l.scrollTop=a.offsetTop-60}else a.removeAttribute("aria-current")});
   box.innerHTML=render(items[n]);wire(box);
   if(!(first&&!h)&&window.innerWidth<=900)box.scrollIntoView();first=false;
  };
@@ -107,6 +119,28 @@ function wire(box){
  all("[data-big]",box).forEach(function(b){full(b,b.closest(".dc"))});
  var p=$("[data-print]",box);if(p)p.onclick=function(){window.print()};
  all(".show",box).forEach(slideshow);
+ var W=all("[data-watch]",box),V=W.map(function(b){return{url:b.getAttribute("data-watch"),name:b.textContent.trim()}});
+ W.forEach(function(b,k){b.onclick=function(){viewer(V,k,b)}});
+}
+/* media viewer: plays a set of YouTube videos in a window over the page */
+function viewer(list,n,back){
+ var d=document.createElement("div"),pg=document.fullscreenElement||document.body;
+ d.className="mv";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Video viewer");
+ d.innerHTML='<div class="mvb"><header><h2></h2><button class="btn mvx">Close</button></header><div class="vid"></div><footer>'+(list.length>1?'<div class="mvt">'+list.map(function(v,k){return'<button data-n="'+k+'">'+e(v.name)+'</button>'}).join("")+'</div>':'')+'<a class="yl" target="_blank" rel="noopener">Watch on YouTube ↗</a></footer></div>';
+ pg.appendChild(d);
+ function play(k){
+  n=k;var v=list[n],id=ytid(v.url),h=$(".vid",d);h.innerHTML="";player(h,id,v.name);$("h2",d).textContent=v.name;$(".yl",d).href="https://www.youtube.com/watch?v="+id;
+  all("[data-n]",d).forEach(function(b,i){b.classList.toggle("on",i===n);b.setAttribute("aria-pressed",i===n)});
+ }
+ function close(){d.remove();window.removeEventListener("hashchange",close);if(back&&back.isConnected)back.focus()}
+ all("[data-n]",d).forEach(function(b){b.onclick=function(){play(+b.getAttribute("data-n"))}});
+ $(".mvx",d).onclick=close;d.onclick=function(ev){if(ev.target===d)close()};window.addEventListener("hashchange",close);
+ d.onkeydown=function(ev){
+  if(ev.key==="Escape"){ev.preventDefault();close();return}
+  if(ev.key!=="Tab")return;var f=all("button,a,iframe",d),a=document.activeElement;
+  if(ev.shiftKey&&a===f[0]){ev.preventDefault();f[f.length-1].focus()}else if(!ev.shiftKey&&a===f[f.length-1]){ev.preventDefault();f[0].focus()}
+ };
+ play(n);$(".mvx",d).focus();
 }
 /* slideshow: slides are stored ten to a picture */
 function slideshow(el){
@@ -114,7 +148,7 @@ function slideshow(el){
  function go(k){
   i=Math.max(1,Math.min(n,k));var sheet=Math.floor((i-1)/10),count=Math.min(10,n-sheet*10),u=src+"-"+(sheet+1)+".webp";
   all("iframe,.vfail",wd).forEach(function(f){f.remove()});
-  if(im.getAttribute("src")!==u)im.src=u;im.alt="Slide "+i+" of "+n+". Open the PDF for the text.";
+  if(im.getAttribute("src")!==u)im.src=u;im.alt="Slide "+i+" of "+n;
   im.style.transform="translateY(-"+((i-1)%10)*100/count+"%)";sel.value=i;
   $(".pv",el).disabled=i===1;$(".nx",el).disabled=i===n;var p=$(".pvid",el);p.hidden=!V[i];
  }
@@ -268,17 +302,18 @@ extension:function(){
   var f=a.file||a.write||"",v=a.view,body="",b='';
   if(a.slides)body='<div class="show" tabindex="0" data-n="'+a.slides+'" data-src="'+e(src(v))+'" data-v="'+e(JSON.stringify(a.videos||{}))+'"><div class="win"><img alt=""></div><div class="sc"><button class="btn pv">‹ Back</button><select aria-label="Go to slide"></select><button class="btn nx">Next ›</button><button class="btn blue pvid" hidden>▶ Play the video</button></div></div>';
   else if(/\.mp4$/i.test(f))body='<video controls preload="metadata" src="'+e(src(f))+'"></video>';
-  else if(v||/\.(png|jpe?g|gif|webp)$/i.test(f))body='<img src="'+e(src(v||f))+'" alt="'+e(a.name)+'. Open the file below for the text." loading="lazy">';
+  else if(v||/\.(png|jpe?g|gif|webp)$/i.test(f))body='<img src="'+e(src(v||f))+'" alt="'+e(a.name)+(a.viewOnly?'':'. Open the file below for the text.')+'" loading="lazy">';
   else if(/\.pdf$/i.test(f))body='<iframe title="'+e(a.name)+'" src="'+e(src(f))+'"></iframe>';
   else body='<p class="nov">Use the button to open this file.</p>';
-  if(a.write)b+='<a class="btn" download href="'+e(src(a.write))+'">↓ Download to write in (Word)</a>';
-  if(a.file)b+='<a class="btn '+(a.write?'line':'')+'" target="_blank" rel="noopener" href="'+e(src(a.file))+'">'+(/\.pdf$/i.test(f)?'Open PDF':/\.mp4$/i.test(f)?'Open video':'Open file')+'</a>';
+  if(a.viewOnly)f='';
+  if(a.write&&!a.viewOnly)b+='<a class="btn" download href="'+e(src(a.write))+'">↓ Download to write in (Word)</a>';
+  if(a.file&&!a.viewOnly)b+='<a class="btn '+(a.write?'line':'')+'" target="_blank" rel="noopener" href="'+e(src(a.file))+'">'+(/\.pdf$/i.test(f)?'Open PDF':/\.mp4$/i.test(f)?'Open video':'Open file')+'</a>';
   return'<section class="dc'+(a.slides||/\.mp4$/i.test(f)?' wide':'')+'"><header><h3>'+e(a.name)+'</h3><button class="btn line" data-big>Bigger</button></header><div class="dv">'+body+'</div><footer>'+b+'</footer></section>'}
  shell("fit",'<div class="host"></div>');
  var show=library($(".host"),T,function(x){
   var t=x.t,f=(t.files||[]).map(function(a){return typeof a==="string"?{name:a,file:a}:a}),L=t.links||[],y=ytid(t.video);
-  return'<div class="gb"><h2>'+e(x.n)+'</h2><button class="btn blue" data-full>Full screen</button></div><div class="gs ex">'+(t.about?'<p class="abt">'+e(t.about)+'</p>':'')+((t.steps||[]).length?'<h3>What to do</h3><ol class="steps">'+t.steps.map(function(s){return'<li>'+e(s)+'</li>'}).join("")+'</ol>':'')+(L.length?'<p class="lk">'+L.map(function(a){return ext(a.url,a.name||a.url)}).join("")+'</p>':'')+'<div class="docs n'+Math.min(2,f.length+(y?1:0))+'">'+f.map(doc).join("")+(y?'<section class="dc wide"><header><h3>Watch</h3></header><div class="dv pad">'+vid(y,t.videoName||x.n)+'</div></section>':'')+'</div></div>';
- },function(x){return ytid(x.t.video)||(x.t.files||[]).some(function(f){return f.videos||/mp4$/.test(f.file||"")})},"","Extension tasks");
+  return'<div class="gb"><h2>'+e(x.n)+'</h2><button class="btn blue" data-full>Full screen</button></div><div class="gs ex">'+(t.about?'<p class="abt">'+e(t.about)+'</p>':'')+((t.steps||[]).length?'<h3>What to do</h3><ol class="steps">'+t.steps.map(function(s){return'<li>'+e(s)+'</li>'}).join("")+'</ol>':'')+(L.length?'<div class="lk">'+L.map(function(a){return/youtu\.?be/.test(a.url)&&ytid(a.url)?'<button class="btn wt" data-watch="'+e(a.url)+'">'+ic("play",18)+e(a.name||"Video")+'</button>':ext(a.url,a.name||a.url)}).join("")+'</div>':'')+'<div class="docs n'+Math.min(2,f.length+(y?1:0))+'">'+f.map(doc).join("")+(y?'<section class="dc wide"><header><h3>Watch</h3></header><div class="dv pad">'+vid(y,t.videoName||x.n)+'</div></section>':'')+'</div></div>';
+ },function(x){return ytid(x.t.video)||(x.t.links||[]).some(function(l){return/youtu\.?be/.test(l.url)})||(x.t.files||[]).some(function(f){return f.videos||/mp4$/.test(f.file||"")})},"","Extension tasks");
  function go(){show(decodeURIComponent(location.hash.slice(1)))}window.addEventListener("hashchange",go);go();
 },
 toolkit:function(){

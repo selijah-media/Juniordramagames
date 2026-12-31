@@ -21,6 +21,8 @@
      view:  a picture of the document, shown on the page
      write: a Word document students download and type into
      slides: how many slides are in a slideshow
+     viewOnly: true   shows it on the page with no download button
+   YouTube addresses under links open in a pop-up video viewer.
    ===================================================================== */
 
 /* MY TASKS */
@@ -46,8 +48,8 @@ window.EXTENSION_TASKS = [
  {
   group: "Improvisation",
   title: "Thank God You’re Here script",
-  about: "Write a script for a scene where one performer has no idea what is coming. Your teacher has the example script.",
-  files: [ { name: "Task sheet", file: "thank-god-youre-here.pdf", view: "thank-god-youre-here.webp" } ],
+  about: "Write a script for a scene where one performer has no idea what is coming. Read the Formula 1 Driver example to see how it is set out.",
+  files: [ { name: "Task sheet and example script", file: "thank-god-youre-here.pdf", view: "thank-god-youre-here.webp" } ],
   video: "https://www.youtube.com/watch?v=quIKiy9bJpg",
   videoName: "Example from Thank God You’re Here",
  },
@@ -106,10 +108,10 @@ window.EXTENSION_TASKS = [
   about: "Retell a whole movie in one minute. Watch the examples first.",
   files: [ { name: "Task sheet", file: "movie-in-60-seconds.pdf", view: "movie-in-60-seconds.webp" } ],
   links: [
-   { name: "Example: Forrest Gump", url: "https://www.youtube.com/watch?v=nOvgJ0TxdfI" },
-   { name: "Example: Rocky", url: "https://www.youtube.com/watch?v=ZzVeUOII0oM" },
-   { name: "Example: Up", url: "https://www.youtube.com/watch?v=NxyaYTP_Sgs" },
-   { name: "Example: Toy Story", url: "https://www.youtube.com/watch?v=qbwycXpWgZI" },
+   { name: "Forrest Gump", url: "https://www.youtube.com/watch?v=nOvgJ0TxdfI" },
+   { name: "Rocky", url: "https://www.youtube.com/watch?v=ZzVeUOII0oM" },
+   { name: "Up", url: "https://www.youtube.com/watch?v=NxyaYTP_Sgs" },
+   { name: "Toy Story", url: "https://www.youtube.com/watch?v=qbwycXpWgZI" },
   ],
  },
  {
@@ -142,10 +144,10 @@ window.EXTENSION_TASKS = [
  {
   group: "Scriptwriting",
   title: "Finish the script",
-  about: "Learn how a script is set out, then choose a scene and write the rest.",
+  about: "Learn how a script is set out, then choose a scene and write the rest in your own document.",
   files: [
-   { name: "Finish the script", file: "finish-the-script.pdf", view: "finish-the-script.webp", write: "finish-the-script.docx" },
-   { name: "Conventions of scriptwriting slides", file: "scriptwriting-slides.pdf", view: "scriptwriting-slides", slides: 13 },
+   { name: "Finish the script", view: "finish-the-script.webp", viewOnly: true },
+   { name: "Conventions of scriptwriting slides", file: "scriptwriting-slides.pdf", view: "scriptwriting-slides", slides: 13, viewOnly: true },
   ],
   links: [ { name: "Celtx scriptwriting website", url: "https://www.celtx.com/" } ],
  },
