@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex"><title>Video player – Junior Drama</title>
+<style>html,body{margin:0;height:100%;background:#0b1020;color:#fff;font-family:sans-serif}iframe{width:100%;height:100%;border:0;display:block}</style></head>
+<body><script>
+/* Plays one YouTube video for pages that are opened from a folder on a computer. */
+(function(){
+ var m=/[?&]v=([\w-]{11})(?:&|$)/.exec(location.search),o="https://www.youtube-nocookie.com";
+ if(!m){document.body.textContent="No video chosen.";return}
+ var f=document.createElement("iframe");f.title="Video player";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.referrerPolicy="strict-origin-when-cross-origin";
+ f.src=o+"/embed/"+m[1]+"?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin="+encodeURIComponent(location.origin);
+ window.addEventListener("message",function(e){if(e.source!==f.contentWindow||e.origin!==o)return;try{var d=JSON.parse(e.data);if(d.event==="onError")parent.postMessage({event:"onError"},"*")}catch(x){}});
+ f.onload=function(){f.contentWindow.postMessage('{"event":"listening","id":1}',o)};
+ document.body.appendChild(f);parent.postMessage({event:"ready"},"*");
+})();
+</script></body></html>
